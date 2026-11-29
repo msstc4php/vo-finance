@@ -13,18 +13,8 @@ Upgrading from 0.x, or from vo-base's deprecated `CreditCardNumber`: see the "Up
 
 ## Install
 
-Not on Packagist yet; register the GitHub repositories:
-
-```json
-{
-    "repositories": [
-        { "type": "vcs", "url": "https://github.com/msstc4php/vo-base" },
-        { "type": "vcs", "url": "https://github.com/msstc4php/vo-finance" }
-    ],
-    "require": {
-        "msstc4php/vo-finance": "^1.0"
-    }
-}
+```bash
+composer require msstc4php/vo-finance:^1.0
 ```
 
 Runtime requirements: `msstc4php/vo-base ^1.4` and `ext-bcmath`, which vo-base `Decimal::compareTo()` calls on the
