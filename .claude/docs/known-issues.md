@@ -79,3 +79,7 @@
 - PHP-CS-Fixer treats a docblock line containing `*@` (e.g. "`a***@okaxis`") as a tag line and inserts a blank line before it, which split the UpiPaymentUri summary twice; avoid `***@` in docblocks (write `@okaxis` separately).
 
 - `EmvcoMask`: a mask can be longer than its value (`x` -> `***`, a 4-character label -> `A***D`), so a rebuilt template 62 or 64 can exceed the 99-character data-object bound; `fits()` then masks the template whole (`masked()` must never throw for a value `isValid()` accepts). Pinned at exactly 99 and above in `MerchantPresentedQrTest`.
+- The RKC number of BIK `044525225` is `025` (digits 5 and 6 are `25`), not `045` as FINANCE.md and a test comment said
+  before 1.3.0; the GOST correspondent account `30101810400000000225` passes with `025`.
+- `AccountNumber` strips no spaces: no reached source quotes a printed grouping, so a grouped number is refused (a value
+  a 1.x never accepted, so refusing it breaks nothing); add the stripping only with a source.

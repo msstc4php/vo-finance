@@ -19,6 +19,14 @@ references.
 `Card\PaymentCardNumber` (Maskable): 10..19 digits, Luhn, spaces/hyphens stripped; `iin()` 8 digits, `schemes()` from
 `Internal\IinRanges::default()` (Amex, JCB, UnionPay only), `matchesSchemeLength()` false when no scheme.
 
+## Russian bank details (1.3.0)
+
+`Banking\Ru\AccountNumber` (Maskable): 20 characters, `\d{5}[0-9ABCEHKMPTX]\d{14}`, nothing stripped or folded;
+`hasValidKeyFor(Bik): ?bool` reports the Order 515 key (`null` when `RussianAccountKey::isInScope()` is false), never
+refuses; `masked()` = `Mask::keepEnds()`. No part decoders: no quoted source for the balance-account group or currency
+code. `Banking\Ru\Bik`: `\d{9}`, `rkcNumber()` ("0" + digits 5-6) and `creditInstitutionNumber()` (digits 7-9), positional, the two
+numbers Order 515 items 3-4 take for the key (no claim about RKC or credit institution); not Maskable. Both throw `InvalidBankDetailException`.
+
 ## Non-EMVCo payment payloads
 
 - `EpcQr` / `QrBill` store the payload byte-exact; `TextLines` counts every separator as an element boundary. EPC: 7..12

@@ -955,7 +955,7 @@ Annex examples, tests of `Internal\RussianAccountKey`: `30101810800000000746` at
 `40102810100000010001` at BIC `040305000` (both with the RKC number 005). A payment payload does not say whether the
 account is opened at an RKC or a credit institution, so either number gives a valid key (the GOST example account
 `40702810138250123017` passes with the credit institution number 225, its correspondent account with the RKC number
-045). Item 8 (a letter in the sixth digit for clearing currency) arises from 1.2.0: the УФЭБС account pattern allows
+025). Item 8 (a letter in the sixth digit for clearing currency) arises from 1.2.0: the УФЭБС account pattern allows
 that letter (see below), and such an account is accepted without a key check, because the letter's digit value is in
 the 579-П chart of accounts, which was not reached. Accounts shorter than 20 digits (`CorrespAcc=0`) have no key.
 
@@ -1050,6 +1050,30 @@ Outcome:
   checks that depend on the payee's account or on other fields (the 101 subsets per account, 1.4 UIN and its check
   digit, 1.7 payer KPP against the payer INN, the "must not be 0" cases of 1.13), and 109 and 110, which section 1 does
   not list in this form. A GOST payload of an older practice (a period such as `МС.02.2014` in field 107) reports false.
+
+### Russian account number and BIK
+
+`Banking\Ru\AccountNumber` and `Banking\Ru\Bik` (1.3.0) use the sources quoted above; no new source was read.
+
+- **Enforced (format).** `AccountNumber`: the УФЭБС `Account` pattern `\d{5}[0-9ABCEHKMPTX]\d{14}` (see "Bank of
+  Russia УФЭБС"), exactly 20 characters. `Bik`: the УФЭБС `BIC` type `\d{9}`. No separator is stripped (no source quotes a
+  printed grouping), no letter is folded to capitals (the pattern has capitals only), and a trailing newline is refused.
+  A key that fails never refuses: the class accepts every 20-character value the album accepts.
+- **Reported.** `AccountNumber::hasValidKeyFor(Bik): ?bool` is `Internal\RussianAccountKey::isValid()` (Order 515 items 2
+  to 7 as quoted above; either the RKC number or the credit institution number of the BIK may serve, since the account
+  alone does not say where it is opened); `null` when `RussianAccountKey::isInScope()` is false (first digit 0, the
+  inferred treasury boundary, or a letter in place 6, whose digit value is in the unreached 579-П chart).
+  `Bik::rkcNumber()` and `Bik::creditInstitutionNumber()` are positional, the two numbers of Order 515 items 3 and 4
+  ("разрядам 5 и 6 БИК, дополненным слева нулем до трех разрядов"; "разрядам 7, 8 и 9 БИК"); they say nothing about whether the
+  BIK belongs to an RKC or a credit institution, and for a BIK outside that scheme (a Federal Treasury BIK) they are only
+  those digits; no other structure of a BIK is quoted, so nothing else (region, bank type) is decoded.
+- **Letters.** The album's XSD is Windows-1251 and the letters are the bytes 41 42 43 45 48 4B 4D 50 54 58, Latin; a
+  Cyrillic look-alike (А, В, С, Е, Н, К, М, Р, Т, Х) is refused (re-read 2026-12-01 UTC, same SHA-256 as above).
+- **Not decoded.** The parts of the account (balance-account group, currency code, key digit) have no quote here, so
+  `AccountNumber` has no accessor for them.
+- **Masking.** `AccountNumber::masked()` is `Internal\Mask::keepEnds()`, the rule of GOST `PersonalAcc`: the first two
+  and the last four characters of 20. A BIK is a public bank code and has no `masked()`.
+- `Gost56042Payload` keeps its own checks and does not use the two classes.
 
 ### NSPK SBP
 

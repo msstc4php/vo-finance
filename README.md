@@ -1,7 +1,7 @@
 # msstc4php/vo-finance
 
-Value objects for securities identifiers (ISIN, LEI, FIGI, CUSIP, SEDOL and others), payment card numbers and payment
-QR payloads. Built on [`msstc4php/vo-base`](https://github.com/msstc4php/vo-base); PHP >= 8.4.
+Value objects for securities identifiers (ISIN, LEI, FIGI, CUSIP, SEDOL and others), payment card numbers, payment
+QR payloads and Russian bank details (account number, BIK). Built on [`msstc4php/vo-base`](https://github.com/msstc4php/vo-base); PHP >= 8.4.
 
 Every check digit and structural rule cites its official source; the notes, with quotes, are in
 [`docs/sources/FINANCE.md`](docs/sources/FINANCE.md). What a class cannot check from a published source is checked for
@@ -48,7 +48,7 @@ All value objects are string value objects (`AbstractStringValueObject`, with `f
 `(string) $vo` and `jsonSerialize()` give the full value, card numbers and payment payloads included, and `equals()`
 compares it. A failure is an exception of the area's family in `MSSTC4PHP\ValueObject\Financial\Exception\`, all
 `final` and extending vo-base `InvalidValueObjectException` (`InvalidSecurityIdentifierException`,
-`InvalidPaymentCardNumberException`, `InvalidPaymentQrException`, `InvalidPaymentReferenceException`). Exception
+`InvalidPaymentCardNumberException`, `InvalidPaymentQrException`, `InvalidPaymentReferenceException`, `InvalidBankDetailException`). Exception
 messages contain no part of the input, not even its length: they name the type, a fixed bound or a fixed reason. A
 value that fits several classes throws vo-base `AmbiguousValueException` with the candidates; the factories never pick
 silently.
@@ -85,6 +85,22 @@ Securities and entity identifiers carry no `masked()`.
 | `Card\CardScheme` | `Amex` (`amex`), `Jcb` (`jcb`), `UnionPay` (`unionpay`) with `lengths()`; a decoding result only, never a reason to refuse |
 | `Reference\QrReference` | Swiss QR reference, 27 digits, recursive modulo 10; `fromParts()` (26 digits), `checkDigit()` |
 | `Reference\CreditorReference` | ISO 11649 `RF` reference, MOD 97-10; lowercase is folded to capitals; `fromParts()` (the body), `checkDigits()`, `body()` |
+
+### Russian bank details
+
+| Class | Value |
+|---|---|
+| `Banking\Ru\AccountNumber` | Bank of Russia account number, 20 characters in the УФЭБС pattern (digits, a digit or a letter of `ABCEHKMPTX` in the sixth place), no separators; a grouped or lowercase value is refused today, and accepting it later (stored as the 20 compact characters) would be a widening; the control key is reported, never enforced: `hasValidKeyFor(Bik): ?bool` (Order 515; `null` for a treasury account or a letter in place 6); `masked()` keeps the first two and the last four characters |
+| `Banking\Ru\Bik` | Bank of Russia BIK, nine digits (format only); `rkcNumber()` (digits 5-6 with a leading zero) and `creditInstitutionNumber()` (digits 7-9) are positional: the numbers Order 515 items 3-4 take for the key, only those digits for a BIK outside that scheme (a Federal Treasury BIK); no `masked()`, a BIK is public |
+
+```php
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\AccountNumber;
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\Bik;
+
+$account = AccountNumber::from('40702810138250123017');
+$account->hasValidKeyFor(Bik::from('044525225'));   // true
+$account->masked();                                 // 40**************3017
+```
 
 **IIN table.** `schemes()` reads a built-in table (`Internal\IinRanges`) of the ranges a reached publication assigns to
 a scheme. The table decodes and never refuses: a well-formed number outside it has an empty `schemes()`, and a length
@@ -278,6 +294,9 @@ Checked for length and character set, never for a check digit or a range no offi
 - `Lei::louPrefix()`: a plain slice of four characters; its meaning is not confirmed.
 - `Mic`: no embedded list (it changes monthly), so no operating-MIC link.
 - `Wkn`: WM Datenservice defines no check digit.
+- `Bik`: format only (nine digits); there is no directory of BIKs to check against.
+- `AccountNumber`: the Order 515 control key is reported by `hasValidKeyFor()`, never enforced; an account starting with 0 (treasury,
+  an inferred boundary) or with a letter in place 6 has no key check (`null`); no separators and no lowercase.
 - `Valor`: SIX publishes no rule reached; one to nine ASCII letters or digits, the bound an inference. `MAX_LENGTH`
   (12) leaves room for longer numbers should a SIX rule allow them.
 - `Figi`: the specification lists five excluded prefixes in its conformance table and seven in section 6.1 and its

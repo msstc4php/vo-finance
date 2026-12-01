@@ -31,7 +31,7 @@ trait; checks use `Internal\ProfileRule`.
 
 Non-EMVCo payloads: `PaymentQr\Epc\EpcQr`, `PaymentQr\Swiss\QrBill` (+ `QrBillAddress` readonly DTO,
 `QrBillReferenceType` enum), `PaymentQr\Ru\Gost56042Payload`, `PaymentQr\Ru\SbpPaymentLink` (`SbpQrType` enum), `PaymentQr\India\UpiPaymentUri`;
-references `Reference\QrReference`, `Reference\CreditorReference`. Helpers: `Internal\Iso8859` (whether text fits one ISO 8859 set of EPC069-12 section 2.1; PCRE classes generated
+references `Reference\QrReference`, `Reference\CreditorReference`. Bank details (1.3.0): `Banking\Ru\AccountNumber`, `Banking\Ru\Bik` (format from the УФЭБС types; `AccountNumber::hasValidKeyFor()` calls `Internal\RussianAccountKey`; `Gost56042Payload` does not use them). Helpers: `Internal\Iso8859` (whether text fits one ISO 8859 set of EPC069-12 section 2.1; PCRE classes generated
 from the Unicode 8859-N.TXT tables, no extension), `Internal\TextLines` (line split keeping every
 LF/CRLF separator, rebuild with one line replaced), `Internal\QueryString` (raw `name=value` pairs, no decoding),
 `Internal\Transcoder` (mbstring, single-byte charset to UTF-8), `Internal\Mask` (at most about a third kept, by

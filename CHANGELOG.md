@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.0] - 2026-12-01
+
+### Added
+
+- `Banking\Ru\AccountNumber`: the 20-character Bank of Russia account number in the УФЭБС `Account` pattern (a letter of
+  `ABCEHKMPTX` allowed in the sixth place); `hasValidKeyFor(Bik): ?bool` reports the Order 515 control key and gives
+  `null` outside its scheme (treasury account, letter in place 6); never refuses on the key; `masked()` keeps the first
+  two and the last four characters.
+- `Banking\Ru\Bik`: the nine-digit Bank of Russia BIK (format only); `rkcNumber()` and `creditInstitutionNumber()` are
+  positional (digits 5-6 with a leading zero, digits 7-9: the numbers Order 515 items 3-4 take for the key).
+- `Exception\InvalidBankDetailException`, thrown by both.
+
 ## [1.2.0] - 2026-11-24
 
 ### Added

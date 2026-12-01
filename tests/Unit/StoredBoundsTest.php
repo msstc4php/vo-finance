@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MSSTC4PHP\ValueObject\Financial\Tests\Unit;
 
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\AccountNumber;
+use MSSTC4PHP\ValueObject\Financial\Banking\Ru\Bik;
 use MSSTC4PHP\ValueObject\Financial\Card\PaymentCardNumber;
 use MSSTC4PHP\ValueObject\Financial\Exception\InvalidSecurityIdentifierException;
 use MSSTC4PHP\ValueObject\Financial\PaymentQr\Brazil\PixBrCode;
@@ -61,6 +63,8 @@ final class StoredBoundsTest extends TestCase
         yield 'WKN' => [Wkn::MAX_LENGTH, new Wkn('A0D9PT')];
         yield 'payment card number' => [PaymentCardNumber::MAX_LENGTH, new PaymentCardNumber('6011000000000000001')];
         yield 'QR reference' => [QrReference::MAX_LENGTH, new QrReference('210000000003139471430009017')];
+        yield 'Russian account number' => [AccountNumber::MAX_LENGTH, new AccountNumber('40702810138250123017')];
+        yield 'Russian BIK' => [Bik::MAX_LENGTH, new Bik('044525225')];
         yield 'creditor reference' => [CreditorReference::MAX_LENGTH, new CreditorReference('RF40123456789012345678901')];
     }
 

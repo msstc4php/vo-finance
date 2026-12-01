@@ -1,11 +1,13 @@
 {
     "name": "msstc4php/vo-finance",
-    "description": "Value objects for securities identifiers (ISIN, LEI, FIGI, CUSIP, SEDOL and others), payment card numbers and payment QR payloads (EMVCo merchant-presented QR and national profiles, EPC QR, Swiss QR-bill, GOST R 56042, SBP, UPI).",
+    "description": "Value objects for securities identifiers (ISIN, LEI, FIGI, CUSIP, SEDOL and others), payment card numbers, Russian bank details (account number, BIK) and payment QR payloads (EMVCo merchant-presented QR and national profiles, EPC QR, Swiss QR-bill, GOST R 56042, SBP, UPI).",
     "type": "library",
     "license": "MIT",
     "keywords": [
         "value-object",
         "finance",
+        "bik",
+        "bank-account",
         "isin",
         "lei",
         "upi",

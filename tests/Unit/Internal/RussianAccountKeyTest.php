@@ -61,7 +61,7 @@ final class RussianAccountKeyTest extends TestCase
 
     public function testTheGostExampleCorrespondentAccount(): void
     {
-        // GOST R 56042-2014, Annex D: correspondent account 30101810400000000225 at BIC 044525225 (RKC number 045).
+        // GOST R 56042-2014, Annex D: correspondent account 30101810400000000225 at BIC 044525225 (RKC number 025).
         self::assertTrue(RussianAccountKey::isValid('30101810400000000225', '044525225'));
         self::assertFalse(RussianAccountKey::isValid('30101810500000000225', '044525225'));
     }
